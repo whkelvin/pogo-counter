@@ -21,10 +21,12 @@ export function PokemonList({ pokemon, onSelect }: PokemonListProps) {
         <li key={name}>
           <Button
             variant="outline"
-            className="h-12 w-full"
+            className="h-full min-h-12 w-full py-2 whitespace-normal"
             onClick={() => onSelect(name)}
           >
-            <span className="truncate">{formatPokemonName(name)}</span>
+            <span className="min-w-0 wrap-break-word">
+              {formatPokemonName(name)}
+            </span>
           </Button>
         </li>
       ))}
