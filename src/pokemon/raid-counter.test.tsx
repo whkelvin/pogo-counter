@@ -67,6 +67,27 @@ test("replaces the selection, using only the keyboard", async () => {
   expect(listItems("Types")).toEqual(["Electric", "Psychic"])
 })
 
+test("points screen readers at the option that Enter would choose", async () => {
+  const user = renderRaidCounter(async () => POKEMON)
+  const search = await screen.findByRole("combobox")
+  function expectActive(name: string) {
+    const option = screen.getByRole("option", { name, selected: true })
+    expect(search).toHaveAttribute("aria-activedescendant", option.id)
+  }
+
+  await user.type(search, "raichu")
+  expectActive("Raichu")
+
+  await user.keyboard("{ArrowDown}")
+  expectActive("Alolan Raichu")
+
+  await user.keyboard("{Backspace}")
+  expectActive("Raichu")
+
+  await user.clear(search)
+  expect(search).not.toHaveAttribute("aria-activedescendant")
+})
+
 test("announces the number of matches", async () => {
   const user = renderRaidCounter(async () => POKEMON)
 

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { Command as CommandPrimitive } from "cmdk"
+import { Command as CommandPrimitive, useCommandState } from "cmdk"
 import { cn } from "cn"
 
 import { SearchIcon, CheckIcon } from "lucide-react"
@@ -20,22 +20,50 @@ function Command({
   )
 }
 
+/**
+ * The id of the highlighted option. cmdk tracks this too, but its value is
+ * missing or out of date after a new search, so screen readers would announce
+ * a different option from the one that Enter chooses.
+ */
+function useActiveOptionId(inputRef: React.RefObject<HTMLInputElement | null>) {
+  const [id, setId] = React.useState<string>()
+  useCommandState((state) => state.value)
+
+  // Runs after every render, because the options can change without the value.
+  // This settles at once: setting the same id again does not render.
+  // oxlint-disable-next-line react-hooks/exhaustive-deps
+  React.useEffect(() => {
+    const option = inputRef.current
+      ?.closest("[cmdk-root]")
+      ?.querySelector("[role=option][aria-selected=true]")
+    setId(option?.id)
+  })
+
+  return id
+}
+
 function CommandInput({
   className,
   ...props
 }: React.ComponentProps<typeof CommandPrimitive.Input>) {
+  const inputRef = React.useRef<HTMLInputElement>(null)
+  const activeOptionId = useActiveOptionId(inputRef)
+
   return (
     <div data-slot="command-input-wrapper" className="p-1 pb-0">
       <div className="flex h-9 items-center gap-2 rounded-lg border border-input bg-input/30 px-2 focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50">
         <SearchIcon className="size-4 shrink-0 opacity-50" />
         <CommandPrimitive.Input
+          asChild
           data-slot="command-input"
           className={cn(
             "w-full text-sm outline-hidden disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           {...props}
-        />
+        >
+          <input ref={inputRef} aria-activedescendant={activeOptionId} />
+        </CommandPrimitive.Input>
       </div>
     </div>
   )
