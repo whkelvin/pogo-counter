@@ -6,3 +6,11 @@ import { afterEach } from "vitest"
 afterEach(() => {
   cleanup()
 })
+
+// jsdom has no layout, so it lacks these APIs that cmdk needs.
+globalThis.ResizeObserver ??= class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+Element.prototype.scrollIntoView ??= () => {}
