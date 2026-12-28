@@ -176,8 +176,11 @@ test("FR5: the details can be retried after a failure", async () => {
 test("integration: the app works with PokeAPI responses", async () => {
   // Only the network is faked. The app and the PokeAPI module are real.
   const responses: Record<string, unknown> = {
-    "https://pokeapi.co/api/v2/pokemon?limit=151": {
-      results: [{ name: "bulbasaur" }, { name: "mr-mime" }],
+    "https://pokeapi.co/api/v2/pokemon?limit=100000": {
+      results: [
+        { name: "bulbasaur", url: "https://pokeapi.co/api/v2/pokemon/1/" },
+        { name: "mr-mime", url: "https://pokeapi.co/api/v2/pokemon/122/" },
+      ],
     },
     "https://pokeapi.co/api/v2/pokemon/mr-mime": {
       name: "mr-mime",

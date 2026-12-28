@@ -15,15 +15,27 @@ function serve(url: string, body: unknown) {
   )
 }
 
-test("loads the first 151 names", async () => {
-  serve("https://pokeapi.co/api/v2/pokemon?limit=151", {
+test("loads every Pokemon, without alternate forms", async () => {
+  serve("https://pokeapi.co/api/v2/pokemon?limit=100000", {
     count: 1351,
     results: [
       { name: "bulbasaur", url: "https://pokeapi.co/api/v2/pokemon/1/" },
+      { name: "pecharunt", url: "https://pokeapi.co/api/v2/pokemon/1025/" },
+      {
+        name: "deoxys-attack",
+        url: "https://pokeapi.co/api/v2/pokemon/10001/",
+      },
+      {
+        name: "charizard-mega-x",
+        url: "https://pokeapi.co/api/v2/pokemon/10034/",
+      },
     ],
   })
 
-  expect(await fetchPokemonList()).toEqual([{ name: "bulbasaur" }])
+  expect(await fetchPokemonList()).toEqual([
+    { name: "bulbasaur" },
+    { name: "pecharunt" },
+  ])
 })
 
 test.each([
