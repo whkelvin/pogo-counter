@@ -1,0 +1,29 @@
+# Runs one copy of the app per feature. Started by kstack-stack.sh.
+services:
+  web:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm ci --no-audit --no-fund && npm run dev -- --host 0.0.0.0 --port 5173 --strictPort"
+    # Sources are mounted one by one so that Docker does not create a
+    # root-owned node_modules folder in the worktree. After changing a
+    # top-level file, run `up` again if the change does not show.
+    volumes:
+      - ./package.json:/app/package.json:ro
+      - ./package-lock.json:/app/package-lock.json:ro
+      - ./index.html:/app/index.html:ro
+      - ./vite.config.ts:/app/vite.config.ts:ro
+      - ./tsconfig.json:/app/tsconfig.json:ro
+      - ./tsconfig.app.json:/app/tsconfig.app.json:ro
+      - ./tsconfig.node.json:/app/tsconfig.node.json:ro
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+      - node-modules:/app/node_modules
+    ports:
+      - "127.0.0.1:${KSTACK_PORT_WEB}:5173"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:5173/"]
+      interval: 2s
+      retries: 90
+
+volumes:
+  node-modules: {}
