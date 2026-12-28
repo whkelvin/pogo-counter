@@ -1,0 +1,25 @@
+# One feature's copy of the app, started with kstack-stack.sh.
+# Dependencies and config files are baked into the image: run `up` again after
+# changing them. src/ and public/ are mounted, so edits there reload live.
+services:
+  web:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM node:24-slim
+        WORKDIR /app
+        COPY package.json package-lock.json ./
+        RUN npm ci
+        COPY index.html vite.config.ts tsconfig*.json components.json ./
+    init: true
+    command: npm run dev -- --host 0.0.0.0 --port 5173 --strictPort
+    volumes:
+      - ./src:/app/src:ro
+      - ./public:/app/public:ro
+    ports:
+      - "127.0.0.1:${KSTACK_PORT_WEB}:5173"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173/').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
